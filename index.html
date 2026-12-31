@@ -389,7 +389,23 @@
   #stage.talking .choiceBtn{padding:10px 14px;font-size:15.5px}
   /* ===== name entry (first thing, before she speaks) ===== */
   #stage.naming #bubble{visibility:hidden}
-  #nameForm label{display:block;font-size:13px;font-weight:800;text-align:left;margin-bottom:6px}
+  #nameForm>label{display:block;font-size:13px;font-weight:800;text-align:left;margin-bottom:6px}
+  /* 難易度：名前の下に3択。選んだものがピンクに光る */
+  .diffBox{margin-top:14px;text-align:left}
+  .diffBox>span{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+  .diffRow{display:flex;gap:8px}
+  .diffOpt{flex:1;position:relative}
+  .diffOpt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .diffOpt span{display:flex;align-items:center;justify-content:center;min-height:44px;
+    background:#fff;color:#454fb4;border:2.5px solid #8b93e8;border-radius:999px;
+    font-size:15px;font-weight:900;box-shadow:inset 0 -3px 0 rgba(16,20,63,.14)}
+  .diffOpt input:checked+span{background:#ff3d92;color:#fff;border-color:#10143f;
+    box-shadow:0 3px 0 #a3135a}
+  .diffOpt input:focus-visible+span{outline:3px solid #2a2f9e;outline-offset:2px}
+  /* 結果画面の難易度表示 */
+  #resultDifficulty{display:inline-block;margin:2px 0 0;background:#10143f;color:#ffd3e8;
+    border:2px solid #ff5ea8;border-radius:999px;padding:3px 14px;
+    font-size:13px;font-weight:900}
   #nameInput{
     width:100%;font-family:inherit;font-size:18px;font-weight:700;color:#141842;
     background:#fff;border:2.5px solid #10143f;border-radius:10px;padding:10px 14px;
@@ -536,6 +552,14 @@
           <input id="nameInput" type="text" maxlength="12" autocomplete="off"
                  placeholder="なまえ" aria-label="名前">
           <p id="nameHint" aria-live="polite"></p>
+          <div class="diffBox">
+            <span id="diffLabel">難易度</span>
+            <div class="diffRow" role="radiogroup" aria-labelledby="diffLabel">
+              <label class="diffOpt"><input type="radio" name="difficulty" value="easy" aria-label="やさしい"><span>やさしい</span></label>
+              <label class="diffOpt"><input type="radio" name="difficulty" value="normal" checked aria-label="ふつう"><span>ふつう</span></label>
+              <label class="diffOpt"><input type="radio" name="difficulty" value="hard" aria-label="つよい"><span>つよい</span></label>
+            </div>
+          </div>
           <div class="row"><button class="bigBtn" type="submit">決定</button></div>
         </form>
       </div>
@@ -570,6 +594,7 @@
       <div class="bar"><span>結果.exe</span><span>×</span></div>
       <div class="body">
         <h2 id="resultTitle"></h2>
+        <p id="resultDifficulty"></p>
         <p id="resultText"></p>
         <div id="resultStats">
           <div><b id="rsTurns">0</b><span>ターン</span></div>
@@ -633,6 +658,14 @@ Object.keys(PHAND).forEach(function(k){ var i=new Image(); i.src=PHAND[k]; });
    narration; the rules beat opens the rules screen and closing it
    continues the script; either choice leads to the next line. */
 var playerName = "";
+/* 難易度：名前入力画面で選ぶ。ドパちゃんが適当に選ぶ割合で調整する。
+   やさしい=5割適当、ふつう=3割適当（今までの強さ）、つよい=毎回最適 */
+var DIFFICULTY = {
+  easy:   { label:"やさしい", randomRate:0.5 },
+  normal: { label:"ふつう",   randomRate:0.3 },
+  hard:   { label:"つよい",   randomRate:0 }
+};
+var difficulty = "normal";
 var TALK = [
   { text: "ねー、ねー" },
   { note: "（{name}は俯いている）" },
@@ -1179,6 +1212,9 @@ function startTalk(){
   $("titleScreen").hidden=true;
   // a name from earlier in this session stays filled in
   $("nameInput").value=playerName;
+  // 前に選んだ難易度もそのまま選ばれた状態で開く
+  var diffInputs=document.querySelectorAll('input[name="difficulty"]');
+  for(var i=0;i<diffInputs.length;i++) diffInputs[i].checked=(diffInputs[i].value===difficulty);
   $("nameHint").textContent="";
   $("nameOverlay").hidden=false;
   setTimeout(function(){ $("nameInput").focus(); },60);
@@ -1192,6 +1228,8 @@ function submitName(){
     return;
   }
   playerName=name;
+  var pickedDiff=document.querySelector('input[name="difficulty"]:checked');
+  if(pickedDiff && DIFFICULTY[pickedDiff.value]) difficulty=pickedDiff.value;
   applyPlayerName();
   S.phase="talk";
   $("nameOverlay").hidden=true;
@@ -1297,13 +1335,13 @@ function nextTurn(first){
   }
 }
 /* Dopa-chan's pick: same card pool, same rules, simple judgement.
-   A little softened: about 3 times in 10 she just picks at random
-   instead of taking the best card, so she's easier to beat. */
+   難易度で「適当に選ぶ割合」が変わる：やさしいは5割、ふつうは3割
+   適当に選び、つよいは毎回いちばん良いカードを取る。 */
 function herPick(){
   var pool=S.herHand.filter(function(c){return isUsable(c,S.her);});
   if(!pool.length) pool=S.herHand;
   var self=S.her, opp=S.you;
-  if(pool.length>1 && Math.random()<0.3){
+  if(pool.length>1 && Math.random()<DIFFICULTY[difficulty].randomRate){
     // random pick — but don't throw the match by bankrupting herself
     var safe=pool.filter(function(c){return self.money+netMoney(c)>0;});
     return pick(safe.length?safe:pool);
@@ -1605,6 +1643,7 @@ function showResult(youDown,herDown,reasons){
     sfx.lose();
   }
   $("resultTitle").textContent=title;
+  $("resultDifficulty").textContent="難易度："+DIFFICULTY[difficulty].label;
   $("resultText").textContent=text;
   $("rsTurns").textContent=S.turn;
   $("rsYou").textContent=S.you.gauge+"/"+S.you.max;
