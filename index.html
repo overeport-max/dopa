@@ -57,7 +57,9 @@
   .artLayer{position:absolute;inset:0;pointer-events:none}
   #layerBg{z-index:0}
   #layerDopa{z-index:1}
-  #layerDesk{z-index:2}
+  /* 机レイヤー自体は重なり順を作らない：天板(2)はドパちゃんの手(3)の
+     下、机の上のカード・サイコロ(14/16)は手の袖より手前に置く */
+  #layerDesk{z-index:auto}
   #layerHerHand{z-index:3}
   #bgArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
   /* ===== status strip (top, thin, never over her face) ===== */
@@ -100,10 +102,15 @@
   #dopa.react{animation:react .55s ease}
   @keyframes react{0%{transform:translateX(var(--dx)) scale(1)}35%{transform:translateX(var(--dx)) scale(1.05) translateY(-8px)}100%{transform:translateX(var(--dx)) scale(1)}}
   #dopa.fainted{filter:grayscale(.45) brightness(.8);transform:translateX(var(--dx)) rotate(6deg) translateY(14px);animation:none}
-  /* ドパちゃんの手：机の向こうから、カードを出すときにふっと出る。
-     本体と同じ揺れで一緒に動く */
+  /* ドパちゃんの手：カードを出すときにふっと出る。
+     手の素材は本体と全く同じキャンバスで描かれている（袖の手は
+     あごの近くに手が来て、袖が左下の前景へ大きく伸びる配置）ので、
+     本体(#dopa)と寸分違わぬ同じ枠に重ねる。ずらすと手が顔に
+     かぶったり体から離れて浮いて見える。揺れも本体と同期する */
   #herHandWrap{
-    position:absolute;left:50%;top:-7dvh;height:56dvh;aspect-ratio:760/994;
+    --dx:-50%; /* swayのtranslateX(var(--dx))用。これがないと中央寄せが
+       効かず、手だけ右へ半分ずれて浮いて見える */
+    position:absolute;left:50%;top:-0.5dvh;height:56.5dvh;aspect-ratio:760/994;
     transform:translateX(-50%);transform-origin:50% 90%;
     animation:sway 4.6s ease-in-out infinite;pointer-events:none;
   }
@@ -137,7 +144,7 @@
   /* ===== 机（薬の散らかった天板） =====
      天板の奥の縁は37.5dvh。ドパちゃんの胸から下は机に隠れる */
   #deskArt{
-    position:absolute;left:50%;top:37.5dvh;height:39dvh;width:auto;max-width:none;
+    position:absolute;left:50%;top:37.5dvh;height:39dvh;width:auto;max-width:none;z-index:2;
     transform:translateX(-50%);pointer-events:none;user-select:none;
     filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));
   }
@@ -412,7 +419,7 @@
   /* short screens: same raised layout, slightly tighter */
   @media (max-height:700px){
     #dopa{height:54dvh}
-    #herHandWrap{height:52dvh}
+    #herHandWrap{height:54dvh}
     #deskArt{top:36dvh;height:39dvh}
     #diceBox{top:62.5dvh}
     #played{top:47.5dvh}
@@ -660,6 +667,62 @@ var LINES = {
   sheFaint:["あは…たのしかった…♪","…zzz"],
   youFaint:["おやすみ♪ また遊ぼうね","寝ちゃった…かわいい♪"]
 };
+/* カードに合わせたドパちゃんのセリフ。her=ドパちゃんが使ったとき、
+   you=プレイヤーが使ったとき（ドパちゃんの反応）。
+   薬を飲む系は使う側・飲まされる側どちらでも「もぐもぐ」、
+   酒飲むは「ごくごく」、精神系を食らったら「ひどいよーー！」 */
+var CARD_LINES = {
+  // 攻撃
+  gf:       {her:"もぐもぐ", you:"もぐもぐ"},
+  restamin: {her:"もぐもぐ", you:"もぐもぐ"},
+  mejicon:  {her:"もぐもぐ", you:"もぐもぐ"},
+  sake:     {her:"ごくごく", you:"ごくごく"},
+  eve:      {her:"もぐもぐ", you:"もぐもぐ"},
+  bad:      {her:"もぐもぐ…♪", you:"もぐもぐ…"},
+  kidoku:   {her:"ひどいことしちゃう♪", you:"ひどいよーー！"},
+  akumu:    {her:"ひどいことしちゃう♪", you:"ひどいよーー！"},
+  flashback:{her:"ひどいことしちゃう♪", you:"ひどいよーー！"},
+  miminari: {her:"きーん♪", you:"きーん…"},
+  shita:    {her:"ちっ♪", you:"ちっ…"},
+  iyami:    {her:"ひどいことしちゃう♪", you:"ひどいよーー！"},
+  // 回復
+  water:    {her:"ごくごく…♪", you:"お水ずるい…"},
+  toilet:   {her:"すっきり♪", you:"いってらっしゃい…"},
+  anti:     {her:"もぐもぐ", you:"むー…"},
+  vomit:    {her:"おえ…すっきり", you:"うわぁ…"},
+  metoji:   {her:"……すや", you:"寝ちゃだめー！"},
+  shinkokyu:{her:"すー…はー…", you:"ふーん…"},
+  kamin:    {her:"すやぁ…", you:"起きてー！"},
+  ongaku:   {her:"るんるん♪", you:"いいなぁ…"},
+  // 特殊
+  placebo:  {her:"効くよぉ♪", you:"もぐもぐ"},
+  bai:      {her:"ころころ〜♪", you:"どきどき…"},
+  clean:    {her:"お金あった♪", you:"えらい…"},
+  book:     {her:"お金はさまってた♪", you:"へー…"},
+  tohi:     {her:"逃げちゃお♪", you:"ずるい…"},
+  tension:  {her:"あはは！♪", you:"元気だねぇ…"},
+  wallet:   {her:"からっぽ…", you:"からっぽ？♪"},
+  rinji:    {her:"やったぁ♪", you:"ずるーい！"},
+  undameshi:{her:"ころころ〜♪", you:"どきどき…"}
+};
+/* どちらのカードのセリフを言うか：精神系を食らった「ひどいよーー！」
+   と薬・酒の「もぐもぐ／ごくごく」を最優先に、次に攻撃カード
+   （食らった側の反応／仕掛けた側の声）。プレイヤーの眠る系には
+   起こしにいく。両方とも回復・特殊なら半々でどちらか */
+var MENTAL={kidoku:1,akumu:1,flashback:1,iyami:1};
+var DRINK={gf:1,restamin:1,mejicon:1,sake:1,eve:1,bad:1};
+function cardLine(mine,hers){
+  var my=CARD_LINES[mine.id], hr=CARD_LINES[hers.id];
+  if(MENTAL[mine.id]&&my) return my.you;
+  if((DRINK[mine.id]||mine.id==="placebo")&&my) return my.you;
+  if(DRINK[hers.id]&&hr) return hr.her;
+  if(MENTAL[hers.id]&&hr) return hr.her;
+  if(mine.type==="atk"&&my) return my.you;
+  if(hers.type==="atk"&&hr) return hr.her;
+  if((mine.id==="metoji"||mine.id==="kamin")&&my) return my.you;
+  if(my&&hr) return Math.random()<.5 ? hr.her : my.you;
+  return (hr&&hr.her)||(my&&my.you)||pick(LINES.even);
+}
 /* type: atk=攻撃 rec=回復 spe=特殊. Card roster, costs and effects are
    the user's list; w is only the draw weight (provisional). */
 var CARDS = [
@@ -1429,24 +1492,24 @@ function resolveTurn(mine,hers){
      相手に大きなダメージを与えたらやったー顔。
      一瞬出して、ゲージの表情に戻る */
   var herNearLose = S.her.gauge/S.her.max>=.88 || S.her.money<=600;
-  if((mine.id==="kidoku"||mine.id==="iyami")&&finalDmg.her>0)
-    say(pick(LINES.sheCry), "cry", 1500);
-  else if(herNearLose&&finalDmg.her>0)
-    say(pick(LINES.sheCry), "cry", 1500);
-  else if(finalDmg.her>=18) say(pick(LINES.sheGununu), "gununu", 1500);
-  else if(finalDmg.her>=10) say(pick(LINES.sheTakes), "surprise", 1500);
-  else if(finalDmg.you>=15) say(pick(LINES.sheDeals), "yay", 1500);
-  else if(healTo.you>=12) say(pick(LINES.sheGununu), "gununu", 1400);
-  else if(healTo.you>0) say(pick(LINES.sheMusutto), "musutto", 1400);
-  else if(maxCut.her>0||pendingDouble.her||moneyGain.you>=1800)
-    say(pick(LINES.sheMusutto), "musutto", 1400);
-  else if(hers.id==="kamin"||hers.id==="metoji")
-    say(pick(LINES.sheSleepy), "sleepy", 1400);
-  else if(finalDmg.her>0&&finalDmg.you===0) say(pick(LINES.sheTakes), "pink", 1300);
-  else if(finalDmg.you>0&&finalDmg.her===0) say(pick(LINES.sheDeals), "pink", 1300);
-  else if(moneyGain.her>0) say(pick(LINES.sheMoney), "yay", 1300);
-  else if(healTo.her>0) say(pick(LINES.sheHeals));
-  else say(pick(LINES.even));
+  /* セリフはカードに合わせ（cardLine）、表情は結果で決める */
+  var face=null, holdMs=0;
+  if((mine.id==="kidoku"||mine.id==="iyami"||mine.id==="akumu"||
+      mine.id==="flashback")&&finalDmg.her>0){ face="cry"; holdMs=1500; }
+  else if(herNearLose&&finalDmg.her>0){ face="cry"; holdMs=1500; }
+  else if(finalDmg.her>=18){ face="gununu"; holdMs=1500; }
+  else if(finalDmg.her>=10){ face="surprise"; holdMs=1500; }
+  else if(finalDmg.you>=15){ face="yay"; holdMs=1500; }
+  else if(healTo.you>=12){ face="gununu"; holdMs=1400; }
+  else if(healTo.you>0){ face="musutto"; holdMs=1400; }
+  else if(maxCut.her>0||pendingDouble.her||moneyGain.you>=1800){
+    face="musutto"; holdMs=1400;
+  }
+  else if(hers.id==="kamin"||hers.id==="metoji"){ face="sleepy"; holdMs=1400; }
+  else if(finalDmg.her>0&&finalDmg.you===0){ face="pink"; holdMs=1300; }
+  else if(finalDmg.you>0&&finalDmg.her===0){ face="pink"; holdMs=1300; }
+  else if(moneyGain.her>0){ face="yay"; holdMs=1300; }
+  say(cardLine(mine,hers), face, holdMs);
   /* プレイヤーの手：薬を飲まされたら薬を持った手、
      大きなダメージなら焦りの手（吐いた直後はそのまま） */
   if(mine.id!=="vomit"){
