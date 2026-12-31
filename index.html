@@ -1296,11 +1296,18 @@ function nextTurn(first){
     },1500);
   }
 }
-/* Dopa-chan's pick: same card pool, same rules, simple judgement */
+/* Dopa-chan's pick: same card pool, same rules, simple judgement.
+   A little softened: about 3 times in 10 she just picks at random
+   instead of taking the best card, so she's easier to beat. */
 function herPick(){
   var pool=S.herHand.filter(function(c){return isUsable(c,S.her);});
   if(!pool.length) pool=S.herHand;
   var self=S.her, opp=S.you;
+  if(pool.length>1 && Math.random()<0.3){
+    // random pick — but don't throw the match by bankrupting herself
+    var safe=pool.filter(function(c){return self.money+netMoney(c)>0;});
+    return pick(safe.length?safe:pool);
+  }
   var scored=pool.map(function(c){
     var score=Math.random()*4 - c.cost/2500;
     if(c.dmg){
