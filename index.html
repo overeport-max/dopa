@@ -756,7 +756,6 @@ var CARD_LINES = {
   shakkin:  {her:"返してね♪", you:"えー、お金が…"},
   refresh:  {her:"すっきり〜♪", you:"すっきりした？"},
   fumin:    {her:"眠れないね♪", you:"眠れないよー…"},
-  yochimu:  {her:"見えちゃった♪", you:"何が見えたの…？"},
   kamidanomi:{her:"お願いお願い♪", you:"当たるかな…？"}
 };
 /* どちらのカードのセリフを言うか：精神系を食らった「ひどいよーー！」
@@ -866,9 +865,7 @@ var CARDS = [
   {id:"sojoutai", name:"躁状態",                   type:"spe", cost:2000, w:4,  immuneNext:2,
    eff:"2ターン攻撃を無効化"},
   {id:"shakkin",  name:"借金返済",                 type:"spe", cost:1000, w:6,  oppMoneyLoss:600,
-   eff:"相手の所持金を600円減らす"},
-  {id:"yochimu",  name:"予知夢",                   type:"spe", cost:500,  w:6,  peekNext:true,
-   eff:"次ターンの自分のカードを先に確認できる"}
+   eff:"相手の所持金を600円減らす"}
 ];
 var BALANCE = { startMoney:5000, income:600, gaugeMax:100 };
 
@@ -881,8 +878,7 @@ function makePlayer(){
            discount:0,         // 節約：次に買うカードの割引額
            reduceNext:0,       // 牛乳飲む：次に受けるダメージの軽減量（1回分）
            reflectNext:false,  // いっしょ♡：次に受けたダメージを相手にも与える
-           immuneTurns:0,      // 躁状態：あと何ターン攻撃ダメージ無効か
-           nextHand:null };    // 予知夢：次ターンの手札（確定済み）
+           immuneTurns:0 };    // 躁状態：あと何ターン攻撃ダメージ無効か
 }
 function freshState(){
   return {
@@ -1019,7 +1015,6 @@ function subText(p){
   if(p.boost) s+="・次効果+"+p.boost;
   if(p.discount) s+="・次カード-"+p.discount+"円";
   if(p.incomeDelta) s+="・次収入"+(p.incomeDelta>0?"+":"")+p.incomeDelta+"円";
-  if(p.nextHand) s+="・予知夢済";
   if(p.usedAnti) s+="・吐き気止め済";
   return s;
 }
@@ -1376,10 +1371,8 @@ function nextTurn(first){
     S.you.incomeDelta=0; S.her.incomeDelta=0;
   }
   // full redraw: all unplayed cards are discarded.
-  // 予知夢で確定していた手札があれば、それがそのまま来る
-  S.hand=S.you.nextHand||[drawCard(),drawCard(),drawCard()];
-  S.herHand=S.her.nextHand||[drawCard(),drawCard(),drawCard()];
-  S.you.nextHand=null; S.her.nextHand=null;
+  S.hand=[drawCard(),drawCard(),drawCard()];
+  S.herHand=[drawCard(),drawCard(),drawCard()];
   $("played").hidden=true;
   $("diceBox").hidden=true;
   $("flipHer").classList.remove("open"); $("flipYou").classList.remove("open");
@@ -1475,7 +1468,6 @@ function herPick(){
     if(c.discountNext) score+= self.money<1500?5 : 3.5;
     if(c.reflectNext) score+= self.reflectNext?1 : 4.5+self.gauge/self.max*4;
     if(c.immuneNext) score+= self.immuneTurns>0?1.5 : 6+self.gauge/self.max*8;
-    if(c.peekNext) score+=2;
     if(c.halfNext) score+= self.halfNext?1 : 4+self.gauge/self.max*6;
     if(c.boostNext) score+= self.boost?2 : 6;
     if(c.none) score+= self.money<800?2 : -6;
@@ -1666,15 +1658,6 @@ function resolveTurn(mine,hers){
     if(card.immuneNext){ // 躁状態
       pendingImmune[selfKey]=Math.max(pendingImmune[selfKey],card.immuneNext);
       events.push(NAMES[selfKey]+"は"+card.immuneNext+"ターン攻撃ダメージ無効");
-    }
-    if(card.peekNext){ // 予知夢：次ターンの手札を確定させて見せる
-      S[selfKey].nextHand=[drawCard(),drawCard(),drawCard()];
-      if(selfKey==="you"){
-        events.push("予知夢：次の手札は"
-          +S[selfKey].nextHand.map(function(c){return "「"+c.name+"」";}).join("・"));
-      }else{
-        events.push("ドパちゃんは予知夢を見た（次の手札を確認済み）");
-      }
     }
     if(card.halfNext){
       pendingHalf[selfKey]=true;
