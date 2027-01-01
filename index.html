@@ -742,14 +742,29 @@ var CARD_LINES = {
   tension:  {her:"あはは！♪", you:"元気だねぇ…"},
   wallet:   {her:"からっぽ…", you:"からっぽ？♪"},
   rinji:    {her:"やったぁ♪", you:"ずるーい！"},
-  undameshi:{her:"ころころ〜♪", you:"どきどき…"}
+  undameshi:{her:"ころころ〜♪", you:"どきどき…"},
+  // 追加カード
+  saifu:    {her:"へへ、もらっちゃう♪", you:"えっ、財布…！？"},
+  okozukai: {her:"お小遣いだぁ♪", you:"いいなぁ…"},
+  isshoNomu:{her:"いっしょに、もぐもぐ♪", you:"もぐもぐ…いっしょだね"},
+  waruguchi:{her:"ひどいこと言っちゃう♪", you:"ひどいよーー！"},
+  yatsuatari:{her:"あたっちゃう！！", you:"ひどいよーー！"},
+  gyunyu:   {her:"ごくごく♪", you:"ごくごく…ずるい"},
+  setsuyaku:{her:"節約、節約♪", you:"えらいねぇ…"},
+  isshoHeart:{her:"いっしょ♡だよ", you:"いっしょ♡…？"},
+  sojoutai: {her:"あはは！止まらない♪", you:"元気すぎるよぉ…"},
+  shakkin:  {her:"返してね♪", you:"えー、お金が…"},
+  refresh:  {her:"すっきり〜♪", you:"すっきりした？"},
+  fumin:    {her:"眠れないね♪", you:"眠れないよー…"},
+  yochimu:  {her:"見えちゃった♪", you:"何が見えたの…？"},
+  kamidanomi:{her:"お願いお願い♪", you:"当たるかな…？"}
 };
 /* どちらのカードのセリフを言うか：精神系を食らった「ひどいよーー！」
    と薬・酒の「もぐもぐ／ごくごく」を最優先に、次に攻撃カード
    （食らった側の反応／仕掛けた側の声）。プレイヤーの眠る系には
    起こしにいく。両方とも回復・特殊なら半々でどちらか */
-var MENTAL={kidoku:1,akumu:1,flashback:1,iyami:1};
-var DRINK={gf:1,restamin:1,mejicon:1,sake:1,eve:1,bad:1};
+var MENTAL={kidoku:1,akumu:1,flashback:1,iyami:1,waruguchi:1,yatsuatari:1};
+var DRINK={gf:1,restamin:1,mejicon:1,sake:1,eve:1,bad:1,isshoNomu:1};
 function cardLine(mine,hers){
   var my=CARD_LINES[mine.id], hr=CARD_LINES[hers.id];
   if(MENTAL[mine.id]&&my) return my.you;
@@ -790,6 +805,14 @@ var CARDS = [
    eff:"相手に気絶ダメージ4"},
   {id:"iyami",    name:"嫌味",                     type:"atk", cost:400,  w:9,  dmg:5,
    eff:"相手に気絶ダメージ5"},
+  {id:"isshoNomu",name:"一緒に飲む",               type:"atk", cost:600,  w:8,  dmg:8, selfDmg:8,
+   eff:"自分も相手も気絶ダメージ8"},
+  {id:"waruguchi",name:"悪口",                     type:"atk", cost:300,  w:9,  dmg:5,
+   eff:"相手に気絶ダメージ5"},
+  {id:"yatsuatari",name:"八つ当たり",              type:"atk", cost:1000, w:6,  dmg:20, selfDmg:5,
+   eff:"相手に気絶ダメージ20、自分に気絶ダメージ5"},
+  {id:"fumin",    name:"不眠症",                   type:"atk", cost:800,  w:7,  dmg:8, incomeCut:300,
+   eff:"相手に気絶ダメージ8。次ターン相手の収入-300円"},
   // 回復
   {id:"water",    name:"みずをのむ",               type:"rec", cost:500,  w:10, heal:6,
    eff:"自分の気絶ダメージ6回復"},
@@ -807,6 +830,12 @@ var CARDS = [
    eff:"自分の気絶ゲージ9回復"},
   {id:"ongaku",   name:"音楽を聞く",               type:"rec", cost:1000, w:6,  heal:12,
    eff:"自分の気絶ゲージ12回復"},
+  {id:"gyunyu",   name:"牛乳飲む",                 type:"rec", cost:700,  w:7,  reduceNext:10,
+   eff:"次に受けるダメージを10減少"},
+  {id:"refresh",  name:"リフレッシュ",             type:"rec", cost:1500, w:5,  heal:5, halfNext:true,
+   eff:"自分を5回復し、次の被ダメージを半減"},
+  {id:"kamidanomi",name:"神頼み",                  type:"rec", cost:500,  w:6,  kamiHeal:20,
+   eff:"サイコロで1か6が出たら自分を20回復"},
   // 特殊
   {id:"placebo",  name:"プラシーボ",               type:"spe", cost:1000, w:5,  placebo:5,
    eff:"相手の気絶ダメージ上限を5減らす"},
@@ -825,7 +854,21 @@ var CARDS = [
   {id:"rinji",    name:"臨時収入",                 type:"spe", cost:1200, w:6,  money:2500,
    eff:"所持金+2,500円"},
   {id:"undameshi",name:"運試し",                   type:"spe", cost:500,  w:7,  bai:true,
-   eff:"サイコロで偶数なら相手に気絶ダメージ10、奇数なら自分に気絶ダメージ10"}
+   eff:"サイコロで偶数なら相手に気絶ダメージ10、奇数なら自分に気絶ダメージ10"},
+  {id:"saifu",    name:"財布覗く",                 type:"spe", cost:300,  w:7,  steal:500,
+   eff:"相手から500円もらう"},
+  {id:"okozukai", name:"お小遣い",                 type:"spe", cost:100,  w:8,  incomeNext:600,
+   eff:"次のターンの収入+600円"},
+  {id:"setsuyaku",name:"節約",                     type:"spe", cost:300,  w:7,  discountNext:400,
+   eff:"次のカードを400円引きで購入できる"},
+  {id:"isshoHeart",name:"いっしょ♡",              type:"spe", cost:1000, w:5,  reflectNext:true,
+   eff:"次に受けるダメージを相手にも与える"},
+  {id:"sojoutai", name:"躁状態",                   type:"spe", cost:2000, w:4,  immuneNext:2,
+   eff:"2ターン攻撃を無効化"},
+  {id:"shakkin",  name:"借金返済",                 type:"spe", cost:1000, w:6,  oppMoneyLoss:600,
+   eff:"相手の所持金を600円減らす"},
+  {id:"yochimu",  name:"予知夢",                   type:"spe", cost:500,  w:6,  peekNext:true,
+   eff:"次ターンの自分のカードを先に確認できる"}
 ];
 var BALANCE = { startMoney:5000, income:600, gaugeMax:100 };
 
@@ -833,7 +876,13 @@ var BALANCE = { startMoney:5000, income:600, gaugeMax:100 };
 var S = null;
 function makePlayer(){
   return { money:BALANCE.startMoney, gauge:0, max:BALANCE.gaugeMax,
-           doubleNext:false, halfNext:false, boost:0, usedAnti:false };
+           doubleNext:false, halfNext:false, boost:0, usedAnti:false,
+           incomeDelta:0,      // お小遣い／不眠症：次ターンの収入への増減
+           discount:0,         // 節約：次に買うカードの割引額
+           reduceNext:0,       // 牛乳飲む：次に受けるダメージの軽減量（1回分）
+           reflectNext:false,  // いっしょ♡：次に受けたダメージを相手にも与える
+           immuneTurns:0,      // 躁状態：あと何ターン攻撃ダメージ無効か
+           nextHand:null };    // 予知夢：次ターンの手札（確定済み）
 }
 function freshState(){
   return {
@@ -857,8 +906,12 @@ var yen = function(n){return "¥"+Math.round(n).toLocaleString("ja-JP");};
 var pick = function(a){return a[Math.floor(Math.random()*a.length)];};
 /* 「吐く」は、その試合で吐き気止めを使っていたら使用不可 */
 function isBlocked(c,p){ return !!(c.vomit && p.usedAnti); }
-function isUsable(c,p){ return c.cost<=p.money && !isBlocked(c,p); }
-function netMoney(c){ return (c.money||0)-c.cost; }
+/* 節約の割引が乗った実際の購入価格（最低0円） */
+function effectiveCost(c,p){ return Math.max(0,c.cost-((p&&p.discount)||0)); }
+function isUsable(c,p){ return effectiveCost(c,p)<=p.money && !isBlocked(c,p); }
+/* そのターンのうちに所持金がどう増減するか（割引・財布覗く込み）。
+   お小遣いの収入は次ターンなので、ここには入れない */
+function netMoney(c,p){ return (c.money||0)+(c.steal||0)-effectiveCost(c,p); }
 
 /* ================= sound: SFX + hyperpop BGM =================
    BGMはWeb Audioで合成する、ハイパーポップ的なピコピコ系ループ。
@@ -960,7 +1013,13 @@ function subText(p){
   var s="ゲージ "+p.gauge+"/"+p.max;
   if(p.doubleNext) s+="・次ダメ×2";
   if(p.halfNext) s+="・次ダメ半減";
+  if(p.reduceNext) s+="・次ダメ-"+p.reduceNext;
+  if(p.reflectNext) s+="・いっしょ♡";
+  if(p.immuneTurns>0) s+="・躁状態あと"+p.immuneTurns+"ターン";
   if(p.boost) s+="・次効果+"+p.boost;
+  if(p.discount) s+="・次カード-"+p.discount+"円";
+  if(p.incomeDelta) s+="・次収入"+(p.incomeDelta>0?"+":"")+p.incomeDelta+"円";
+  if(p.nextHand) s+="・予知夢済";
   if(p.usedAnti) s+="・吐き気止め済";
   return s;
 }
@@ -1057,7 +1116,7 @@ function showHeldCard(card){
   box.classList.remove("action");
   box.classList.add("holding");
   $("phand").src=PHAND.card;
-  $("heldCard").innerHTML=cardFaceHTML(card,isBlocked(card,S.you));
+  $("heldCard").innerHTML=cardFaceHTML(card,isBlocked(card,S.you),effectiveCost(card,S.you));
 }
 /* stage direction, shown as narration in the dialogue box position */
 function showNote(text){
@@ -1092,7 +1151,9 @@ function clearTapAdvance(){
 }
 var TYPE_LABEL={atk:"攻撃",rec:"回復",spe:"特殊"};
 var WIN_BTNS='<span class="winBtns" aria-hidden="true"><span>─</span><span>□</span><span>×</span></span>';
-function cardFaceHTML(c, blocked){
+function cardFaceHTML(c, blocked, cost){
+  /* costは節約の割引後の価格。割引中は価格に「節約」を添える */
+  var costText=(cost!=null&&cost<c.cost) ? yen(cost)+"（節約）" : yen(c.cost);
   return '<div class="cardFace '+c.type+'">'
     +'<div class="winBar"><span class="type">'+TYPE_LABEL[c.type]+'</span>'+WIN_BTNS+'</div>'
     +'<div class="winBody">'
@@ -1100,19 +1161,21 @@ function cardFaceHTML(c, blocked){
     +(blocked?'<div class="blockedTag">使用不可</div>':"")
     +'<div class="eff">'+c.eff+'</div>'
     +'</div>'
-    +'<div class="cost">'+yen(c.cost)+'</div></div>';
+    +'<div class="cost">'+costText+'</div></div>';
 }
 function renderHand(){
   var box=$("handCards"); box.innerHTML="";
   S.hand.forEach(function(c,i){
     var blocked=isBlocked(c,S.you);
+    var cost=effectiveCost(c,S.you);
     var btn=document.createElement("button");
     btn.className="handCard"
       +(S.selected===i?" selected":"")
-      +((c.cost>S.you.money||blocked)?" unaffordable":"");
-    btn.innerHTML=cardFaceHTML(c,blocked);
+      +((cost>S.you.money||blocked)?" unaffordable":"");
+    btn.innerHTML=cardFaceHTML(c,blocked,cost);
     btn.setAttribute("aria-pressed", S.selected===i ? "true" : "false");
-    btn.setAttribute("aria-label",c.name+" "+c.eff+" "+yen(c.cost)
+    btn.setAttribute("aria-label",c.name+" "+c.eff+" "+yen(cost)
+      +(cost<c.cost?"（節約で割引中、通常"+yen(c.cost)+"）":"")
       +(blocked?"。吐き気止めを使ったので使用不可":"")
       +(S.selected===i?"。選択中。もう一度タップで出す":"。タップで詳細"));
     // unaffordable / blocked cards stay tappable so their details can
@@ -1134,17 +1197,19 @@ function renderDetail(){
     box.innerHTML='<span class="detailHint">カードをタップすると詳細が見れるよ。もう一度タップで出す。</span>';
     return;
   }
-  var afford = c.cost<=S.you.money;
+  var cost = effectiveCost(c,S.you);
+  var afford = cost<=S.you.money;
   var blocked = isBlocked(c,S.you);
   var hint, warn=false;
   if(blocked){ hint="吐き気止めを使ったので使用不可"; warn=true; }
   else if(!afford){ hint="お金が足りないので出せない"; warn=true; }
-  else if(S.you.money+netMoney(c)<=0){ hint="もう一度タップで出す（所持金0で負け）"; warn=true; }
+  else if(S.you.money+netMoney(c,S.you)<=0){ hint="もう一度タップで出す（所持金0で負け）"; warn=true; }
   else hint="もう一度タップで出す ▶";
   box.className="type-"+c.type;
   box.innerHTML='<span class="dType">'+TYPE_LABEL[c.type]+'</span>'
     +'<span class="dName">'+c.name+'</span>'
-    +'<span class="dMeta">'+yen(c.cost)+'</span>'
+    +'<span class="dMeta">'+yen(cost)
+    +(cost<c.cost?"（通常"+yen(c.cost)+"・節約中）":"")+'</span>'
     +'<span class="dEff">'+c.eff+'</span>'
     +'<span class="dHint'+(warn?" warn":"")+'">'+hint+'</span>';
 }
@@ -1164,9 +1229,9 @@ function onHandCard(i){
     renderDetail();
     return;
   }
-  if(c.cost>S.you.money){
+  if(effectiveCost(c,S.you)>S.you.money){
     beep(196,.16,"square",.05);
-    setLog("「"+c.name+"」は "+yen(c.cost)+"。お金が足りない…");
+    setLog("「"+c.name+"」は "+yen(effectiveCost(c,S.you))+"。お金が足りない…");
     renderDetail();
     return;
   }
@@ -1301,11 +1366,20 @@ function startBattle(){
 function nextTurn(first){
   clearTapAdvance();
   S.turn++; S.busy=false; S.selected=null; S.dice=[];
-  // income from the second turn on, so turn 1 starts at exactly ¥5,000
-  if(!first){ S.you.money+=BALANCE.income; S.her.money+=BALANCE.income; }
-  // full redraw: all unplayed cards are discarded
-  S.hand=[drawCard(),drawCard(),drawCard()];
-  S.herHand=[drawCard(),drawCard(),drawCard()];
+  // income from the second turn on, so turn 1 starts at exactly ¥5,000.
+  // お小遣い（+600）と不眠症（-300）はここで収入に乗って消える
+  var incomeYou=BALANCE.income, incomeHer=BALANCE.income;
+  if(!first){
+    incomeYou=Math.max(0,BALANCE.income+S.you.incomeDelta);
+    incomeHer=Math.max(0,BALANCE.income+S.her.incomeDelta);
+    S.you.money+=incomeYou; S.her.money+=incomeHer;
+    S.you.incomeDelta=0; S.her.incomeDelta=0;
+  }
+  // full redraw: all unplayed cards are discarded.
+  // 予知夢で確定していた手札があれば、それがそのまま来る
+  S.hand=S.you.nextHand||[drawCard(),drawCard(),drawCard()];
+  S.herHand=S.her.nextHand||[drawCard(),drawCard(),drawCard()];
+  S.you.nextHand=null; S.her.nextHand=null;
   $("played").hidden=true;
   $("diceBox").hidden=true;
   $("flipHer").classList.remove("open"); $("flipYou").classList.remove("open");
@@ -1316,6 +1390,9 @@ function nextTurn(first){
   renderStatus(); renderHand(); renderDetail(); sfx.draw();
   hideHerHand(); setPlayerHand(basePlayerHand());
   if(first) setLog("所持金 "+yen(BALANCE.startMoney)+"・ゲージ 0/"+BALANCE.gaugeMax+"。カードを選ぼう。");
+  else if(incomeYou!==BALANCE.income||incomeHer!==BALANCE.income)
+    setLog("ターン"+S.turn+"：収入 "+youLabel()+"+"+yen(incomeYou)
+      +"／ドパちゃん+"+yen(incomeHer)+"。カードを選ぼう。");
   else setLog("ターン"+S.turn+"：収入 +"+yen(BALANCE.income)+"。カードを選ぼう。");
   if(first) say("いくよ〜♪", "yay", 1400);
   else if(S.you.money<1200) say(pick(LINES.lowMoney));
@@ -1344,16 +1421,23 @@ function herPick(){
   var self=S.her, opp=S.you;
   if(pool.length>1 && Math.random()<DIFFICULTY[difficulty].randomRate){
     // random pick — but don't throw the match by bankrupting herself
-    var safe=pool.filter(function(c){return self.money+netMoney(c)>0;});
+    var safe=pool.filter(function(c){return self.money+netMoney(c,self)>0;});
     return pick(safe.length?safe:pool);
   }
   var scored=pool.map(function(c){
-    var score=Math.random()*4 - c.cost/2500;
+    var score=Math.random()*4 - effectiveCost(c,self)/2500;
     if(c.dmg){
       var d=(c.dmg+(self.boost||0))*(opp.doubleNext?2:1)*(opp.halfNext?.5:1);
+      d=Math.max(0,d-(opp.reduceNext||0));
+      if(opp.immuneTurns>0) d=0; // 躁状態中は攻撃が通らない
       score+=d*.55;
-      if(opp.gauge+d>=opp.max) score+=60;
+      if(d>0&&opp.gauge+d>=opp.max) score+=60;
       if(opp.gauge/opp.max>.6) score+=4;
+      if(opp.reflectNext&&d>0) score-=d*.4; // いっしょ♡で返ってくる
+    }
+    if(c.selfDmg){
+      score-=c.selfDmg*.5;
+      if(self.gauge+c.selfDmg>=self.max) score-=50; // 自滅は避ける
     }
     if(c.doubleNext) score+= opp.doubleNext?0:9;
     if(c.heal){
@@ -1361,6 +1445,11 @@ function herPick(){
       if(self.gauge/self.max>.65) score+=6;
       if(c.anti) score-=1.5; // gives up 「吐く」 for the rest of the match
     }
+    if(c.kamiHeal){ // 1か6で20回復：期待値ぶんだけ見る
+      score+=Math.min(c.kamiHeal,self.gauge)/3*.8;
+      if(self.gauge/self.max>.65) score+=3;
+    }
+    if(c.reduceNext) score+= self.reduceNext?1.5 : 4+self.gauge/self.max*6;
     if(c.placebo) score+= opp.gauge>=opp.max-c.placebo ? 60 : 3+opp.gauge/opp.max*7;
     if(c.bai){
       score+=3;
@@ -1370,13 +1459,28 @@ function herPick(){
     }
     if(c.money){
       score+= self.money<1800?10 : self.money<3000?5 : 1.5;
-      score+=(c.money-c.cost)/500;
+      score+=(c.money-effectiveCost(c,self))/500;
     }
+    if(c.steal){ // 相手からもらうぶん、二重にお得
+      score+= self.money<1800?9 : self.money<3000?6 : 3.5;
+      if(opp.money<1200) score+=5;
+      if(opp.money-c.steal<=0) score+=60;
+    }
+    if(c.oppMoneyLoss){
+      score+= opp.money<1800?9 : opp.money<3000?5 : 2.5;
+      if(opp.money-c.oppMoneyLoss<=0) score+=60;
+    }
+    if(c.incomeNext) score+= self.money<1800?7 : 4.5;
+    if(c.incomeCut) score+= opp.money<1800?4 : 2;
+    if(c.discountNext) score+= self.money<1500?5 : 3.5;
+    if(c.reflectNext) score+= self.reflectNext?1 : 4.5+self.gauge/self.max*4;
+    if(c.immuneNext) score+= self.immuneTurns>0?1.5 : 6+self.gauge/self.max*8;
+    if(c.peekNext) score+=2;
     if(c.halfNext) score+= self.halfNext?1 : 4+self.gauge/self.max*6;
     if(c.boostNext) score+= self.boost?2 : 6;
     if(c.none) score+= self.money<800?2 : -6;
-    if(self.boost&&(c.dmg||c.heal||c.bai||c.placebo)) score+=3;
-    if(self.money+netMoney(c)<=0) score-=70;
+    if(self.boost&&(c.dmg||c.heal||c.bai||c.placebo||c.reduceNext||c.kamiHeal)) score+=3;
+    if(self.money+netMoney(c,self)<=0) score-=70;
     return {c:c,score:score};
   }).sort(function(a,b){return b.score-a.score;});
   return scored[0].c;
@@ -1385,20 +1489,22 @@ function playCard(idx){
   if(S.phase!=="battle"||S.busy) return;
   S.busy=true; S.phase="reveal"; S.selected=idx; renderDetail();
   var mine=S.hand[idx], hers=herPick();
-  // pay costs
-  S.you.money-=mine.cost; S.her.money-=hers.cost;
-  // 倍プッシュ dice are rolled now and shown during the reveal
+  // pay costs（節約の割引があればその価格で。割引はこの購入で消費）
+  var mineCost=effectiveCost(mine,S.you), herCost=effectiveCost(hers,S.her);
+  S.you.money-=mineCost; S.her.money-=herCost;
+  S.you.discount=0; S.her.discount=0;
+  // 倍プッシュ／神頼み dice are rolled now and shown during the reveal
   S.dice=[];
-  if(mine.bai) S.dice.push({owner:"you",label:youLabel(),cardName:mine.name,value:1+Math.floor(Math.random()*6)});
-  if(hers.bai) S.dice.push({owner:"her",label:"ドパちゃん",cardName:hers.name,value:1+Math.floor(Math.random()*6)});
+  if(mine.bai||mine.kamiHeal) S.dice.push({owner:"you",label:youLabel(),cardName:mine.name,kami:!!mine.kamiHeal,value:1+Math.floor(Math.random()*6)});
+  if(hers.bai||hers.kamiHeal) S.dice.push({owner:"her",label:"ドパちゃん",cardName:hers.name,kami:!!hers.kamiHeal,value:1+Math.floor(Math.random()*6)});
   // hand animation: chosen card flies to the desk, the rest are discarded.
   // player's hand by card: attack / special = pointing, water = bottle,
   // vomit = the messy hand, anti-nausea = pills in palm,
   // money cards （掃除・本を読む・臨時収入・財布を確認） = holding money
   var cards=$("handCards").children;
   for(var i=0;i<cards.length;i++) cards[i].classList.add("gone");
-  if(["clean","book","rinji","wallet"].indexOf(mine.id)>=0) setPlayerHand("money",true);
-  else if(mine.id==="water") setPlayerHand("water",true);
+  if(["clean","book","rinji","wallet","saifu","okozukai","setsuyaku","shakkin"].indexOf(mine.id)>=0) setPlayerHand("money",true);
+  else if(mine.id==="water"||mine.id==="gyunyu") setPlayerHand("water",true);
   else if(mine.id==="vomit") setPlayerHand("vomit",true);
   else if(mine.id==="anti") setPlayerHand("pills",true);
   else if(mine.type==="atk"||mine.type==="spe") setPlayerHand("point",true);
@@ -1407,8 +1513,8 @@ function playCard(idx){
   setLog("せーの……！");
   renderStatus();
   // both cards face-down on the desk, then flip together
-  $("frontHer").innerHTML=cardFaceHTML(hers);
-  $("frontYou").innerHTML=cardFaceHTML(mine);
+  $("frontHer").innerHTML=cardFaceHTML(hers,false,herCost);
+  $("frontYou").innerHTML=cardFaceHTML(mine,false,mineCost);
   $("played").hidden=false;
   setTimeout(function(){
     $("flipHer").classList.add("open"); $("flipYou").classList.add("open");
@@ -1445,9 +1551,15 @@ function showDice(dice,done){
         var v=w.d.value, odd=v%2===1;
         w.die.textContent=v;
         w.die.classList.remove("rolling"); w.die.classList.add("settled");
-        var target=odd ? w.d.label : (w.d.owner==="you"?"ドパちゃん":youLabel());
-        var amt=10+(S[w.d.owner].boost||0);
-        w.cap.textContent=w.d.label+"："+v+"（"+(odd?"奇数":"偶数")+"）→"+target+"に"+amt;
+        if(w.d.kami){ // 神頼み：1か6で20回復
+          var hit=(v===1||v===6);
+          var heal=20+(S[w.d.owner].boost||0);
+          w.cap.textContent=w.d.label+"："+v+(hit?"（大当たり！"+heal+"回復）":"（はずれ…）");
+        }else{
+          var target=odd ? w.d.label : (w.d.owner==="you"?"ドパちゃん":youLabel());
+          var amt=10+(S[w.d.owner].boost||0);
+          w.cap.textContent=w.d.label+"："+v+"（"+(odd?"奇数":"偶数")+"）→"+target+"に"+amt;
+        }
       });
       beep(1046,.14,"square",.05);
       done();
@@ -1456,24 +1568,39 @@ function showDice(dice,done){
 }
 function resolveTurn(mine,hers){
   var NAMES={you:youLabel(),her:"ドパちゃん"};
-  var dmgTo={you:0,her:0}, healTo={you:0,her:0},
-      moneyGain={you:0,her:0}, maxCut={you:0,her:0},
+  var dmgTo={you:0,her:0},               // 受けるダメージ合計
+      dmgFromOpp={you:0,her:0},          // うち相手の攻撃ぶん（躁状態で無効化される）
+      healTo={you:0,her:0},
+      moneyGain={you:0,her:0}, moneyLoss={you:0,her:0},
+      maxCut={you:0,her:0},
       pendingDouble={you:false,her:false},
       pendingHalf={you:false,her:false},
-      pendingBoost={you:0,her:0}, boostUsed={you:0,her:0};
+      pendingBoost={you:0,her:0}, boostUsed={you:0,her:0},
+      pendingIncome={you:0,her:0},       // お小遣い／不眠症
+      pendingDiscount={you:0,her:0},     // 節約
+      pendingReduce={you:0,her:0},       // 牛乳飲む
+      pendingReflect={you:false,her:false}, // いっしょ♡
+      pendingImmune={you:0,her:0};       // 躁状態
   var events=[];
   function collect(card,selfKey,diceValue){
     var oppKey=selfKey==="you"?"her":"you";
-    /* 深夜テンションの+5は、ダメージ・回復・上限減少・サイコロの
-       どれかに乗る。お金だけのカードや効果なしでは消費されず残る */
+    /* 深夜テンションの+5は、ダメージ・回復・上限減少・サイコロ・
+       牛乳の軽減量・神頼みの回復量のどれかに乗る。お金だけの
+       カードや効果なしでは消費されず残る */
     var boost=0;
-    if(S[selfKey].boost>0&&(card.dmg||card.heal||card.placebo||card.bai)){
+    if(S[selfKey].boost>0&&(card.dmg||card.heal||card.placebo||card.bai
+        ||card.reduceNext||card.kamiHeal)){
       boost=S[selfKey].boost; boostUsed[selfKey]=boost;
     }
     var boostNote=boost?"（深夜テンション+"+boost+"）":"";
     if(card.dmg){
       dmgTo[oppKey]+=card.dmg+boost;
+      dmgFromOpp[oppKey]+=card.dmg+boost;
       events.push(NAMES[oppKey]+"にダメージ"+(card.dmg+boost)+boostNote);
+    }
+    if(card.selfDmg){ // 一緒に飲む／八つ当たりの自分へのダメージ
+      dmgTo[selfKey]+=card.selfDmg;
+      events.push(NAMES[selfKey]+"にもダメージ"+card.selfDmg);
     }
     if(card.doubleNext){
       pendingDouble[oppKey]=true;
@@ -1483,6 +1610,15 @@ function resolveTurn(mine,hers){
       healTo[selfKey]+=card.heal+boost;
       events.push(NAMES[selfKey]+"が"+(card.heal+boost)+"回復"+boostNote);
     }
+    if(card.kamiHeal){ // 神頼み：1か6で20回復
+      if(diceValue===1||diceValue===6){
+        healTo[selfKey]+=card.kamiHeal+boost;
+        events.push("サイコロ"+diceValue+"（大当たり！）で"+NAMES[selfKey]
+          +"が"+(card.kamiHeal+boost)+"回復"+boostNote);
+      }else{
+        events.push("サイコロ"+diceValue+"…神頼みははずれ");
+      }
+    }
     if(card.placebo){
       maxCut[oppKey]+=card.placebo+boost;
       events.push(NAMES[oppKey]+"の上限-"+(card.placebo+boost)+boostNote);
@@ -1490,11 +1626,55 @@ function resolveTurn(mine,hers){
     if(card.bai){
       var odd=diceValue%2===1, target=odd?selfKey:oppKey;
       dmgTo[target]+=10+boost;
+      if(target===oppKey) dmgFromOpp[target]+=10+boost;
       events.push("サイコロ"+diceValue+"（"+(odd?"奇数":"偶数")+"）で"+NAMES[target]+"にダメージ"+(10+boost)+boostNote);
     }
     if(card.money){
       moneyGain[selfKey]+=card.money;
       events.push(NAMES[selfKey]+"の所持金+"+yen(card.money));
+    }
+    if(card.steal){ // 財布覗く：相手からもらう（相手の所持金が上限）
+      var amt=Math.min(card.steal,Math.max(0,S[oppKey].money));
+      moneyGain[selfKey]+=amt;
+      moneyLoss[oppKey]+=amt;
+      events.push(NAMES[selfKey]+"は"+NAMES[oppKey]+"から"+yen(amt)+"もらった");
+    }
+    if(card.oppMoneyLoss){ // 借金返済
+      moneyLoss[oppKey]+=card.oppMoneyLoss;
+      events.push(NAMES[oppKey]+"の所持金-"+yen(card.oppMoneyLoss));
+    }
+    if(card.incomeNext){ // お小遣い
+      pendingIncome[selfKey]+=card.incomeNext;
+      events.push(NAMES[selfKey]+"は次の収入+"+yen(card.incomeNext));
+    }
+    if(card.incomeCut){ // 不眠症
+      pendingIncome[oppKey]-=card.incomeCut;
+      events.push(NAMES[oppKey]+"は次の収入-"+yen(card.incomeCut));
+    }
+    if(card.discountNext){ // 節約
+      pendingDiscount[selfKey]+=card.discountNext;
+      events.push(NAMES[selfKey]+"は次のカード"+yen(card.discountNext)+"引き");
+    }
+    if(card.reduceNext){ // 牛乳飲む
+      pendingReduce[selfKey]+=card.reduceNext+boost;
+      events.push(NAMES[selfKey]+"は次に受けるダメージ-"+(card.reduceNext+boost)+boostNote);
+    }
+    if(card.reflectNext){ // いっしょ♡
+      pendingReflect[selfKey]=true;
+      events.push(NAMES[selfKey]+"は次に受けたダメージを相手にも与える");
+    }
+    if(card.immuneNext){ // 躁状態
+      pendingImmune[selfKey]=Math.max(pendingImmune[selfKey],card.immuneNext);
+      events.push(NAMES[selfKey]+"は"+card.immuneNext+"ターン攻撃ダメージ無効");
+    }
+    if(card.peekNext){ // 予知夢：次ターンの手札を確定させて見せる
+      S[selfKey].nextHand=[drawCard(),drawCard(),drawCard()];
+      if(selfKey==="you"){
+        events.push("予知夢：次の手札は"
+          +S[selfKey].nextHand.map(function(c){return "「"+c.name+"」";}).join("・"));
+      }else{
+        events.push("ドパちゃんは予知夢を見た（次の手札を確認済み）");
+      }
     }
     if(card.halfNext){
       pendingHalf[selfKey]=true;
@@ -1514,29 +1694,59 @@ function resolveTurn(mine,hers){
   collect(hers,"her",herDie?herDie.value:0);
   if(mine.anti) S.you.usedAnti=true;
   if(hers.anti) S.her.usedAnti=true;
-  /* レスタミン（×2）と現実逃避（半減）は、ターンの開始時点で立って
-     いたフラグだけがそのターンの合計ダメージにかかる。今ターンに
-     立てたフラグは次のダメージ用。両方立っていれば打ち消し合う。 */
-  var finalDmg={you:0,her:0};
+  /* ダメージの確定。順序は：
+     ①躁状態中なら相手の攻撃ぶんを無効化（自分へのダメージは通る）
+     ②レスタミン（×2）と半減（現実逃避／リフレッシュ）は、
+       ターン開始時点で立っていたフラグだけがかかる。両方なら打ち消し合う
+     ③牛乳飲むの-10を最後に引く
+     ④いっしょ♡は、実際に受けたダメージと同じだけ相手にも与える
+       （反射ぶんは相手の軽減・無効化を通らず、反射の連鎖もしない）
+     今ターンに立てたフラグは次のダメージ用。攻撃が無効化されて
+     届かなかったターンは、×2・半減・牛乳・いっしょ♡は消費されず残る */
+  var finalDmg={you:0,her:0}, reflectTo={you:0,her:0}, reached={you:0,her:0};
   ["you","her"].forEach(function(key){
-    var p=S[key];
+    var p=S[key], oppKey=key==="you"?"her":"you";
+    var raw=dmgTo[key];
+    if(p.immuneTurns>0&&dmgFromOpp[key]>0){
+      events.push("躁状態で"+NAMES[key]+"は攻撃ダメージ"+dmgFromOpp[key]+"を無効化");
+      raw-=dmgFromOpp[key];
+    }
+    reached[key]=raw;
     var mult=(p.doubleNext?2:1)*(p.halfNext?.5:1);
-    finalDmg[key]=Math.floor(dmgTo[key]*mult);
-    if(dmgTo[key]>0&&(p.doubleNext||p.halfNext))
+    var afterMult=Math.floor(raw*mult);
+    if(raw>0&&(p.doubleNext||p.halfNext))
       events.push(NAMES[key]+"は"
         +(p.doubleNext&&p.halfNext?"次ダメ×2と半減で":p.doubleNext?"次ダメ×2で":"半減で")
-        +"合計"+finalDmg[key]+"ダメージ");
+        +"合計"+afterMult+"ダメージ");
+    var reduced=Math.min(p.reduceNext||0,afterMult);
+    finalDmg[key]=afterMult-reduced;
+    if(reduced>0)
+      events.push("牛乳で"+NAMES[key]+"のダメージ-"+reduced+"（合計"+finalDmg[key]+"）");
+    if(p.reflectNext&&finalDmg[key]>0){
+      reflectTo[oppKey]+=finalDmg[key];
+      events.push("いっしょ♡で"+NAMES[oppKey]+"にもダメージ"+finalDmg[key]);
+    }
+  });
+  ["you","her"].forEach(function(key){
+    var p=S[key];
     p.max=Math.max(5,p.max-maxCut[key]);
-    p.gauge=p.gauge+finalDmg[key]-healTo[key];
+    p.gauge=p.gauge+finalDmg[key]+reflectTo[key]-healTo[key];
     p.gauge=Math.max(0,Math.min(p.max,p.gauge));
-    p.money+=moneyGain[key];
-    p.doubleNext=pendingDouble[key] ? true : (dmgTo[key]>0 ? false : p.doubleNext);
-    p.halfNext=pendingHalf[key] ? true : (dmgTo[key]>0 ? false : p.halfNext);
+    p.money+=moneyGain[key]-moneyLoss[key];
+    p.doubleNext=pendingDouble[key] ? true : (reached[key]>0 ? false : p.doubleNext);
+    p.halfNext=pendingHalf[key] ? true : (reached[key]>0 ? false : p.halfNext);
+    p.reduceNext=pendingReduce[key]+(reached[key]>0?0:(p.reduceNext||0));
+    p.reflectNext=pendingReflect[key] ? true : (finalDmg[key]>0 ? false : p.reflectNext);
+    // 躁状態はターンが過ぎるごとに減る。今ターンに使ったぶんは次ターンから
+    var immuneLeft=p.immuneTurns>0 ? p.immuneTurns-1 : 0;
+    p.immuneTurns=Math.max(immuneLeft,pendingImmune[key]);
+    p.incomeDelta+=pendingIncome[key];
+    p.discount=pendingDiscount[key]; // 購入時に消費済みなので上書きでよい
     p.boost=pendingBoost[key]+(boostUsed[key]?0:p.boost);
   });
   setLog(youLabel()+"「"+mine.name+"」vs ドパちゃん「"+hers.name+"」<br>"+events.join("／"));
   /* 表情の使い分け：
-     既読無視・嫌味を受けた／負けそうなときは泣き顔、
+     既読無視・嫌味・悪口・八つ当たりを受けた／負けそうなときは泣き顔、
      大きなダメージや大きく回復されたときはぐぬぬ顔、
      中くらいのダメージは驚き顔、回復されたり不利な効果を
      受けたらむすっと、仮眠・目を閉じるを使ったら眠たそう。
@@ -1546,14 +1756,15 @@ function resolveTurn(mine,hers){
   /* セリフはカードに合わせ（cardLine）、表情は結果で決める */
   var face=null, holdMs=0;
   if((mine.id==="kidoku"||mine.id==="iyami"||mine.id==="akumu"||
-      mine.id==="flashback")&&finalDmg.her>0){ face="cry"; holdMs=1500; }
+      mine.id==="flashback"||mine.id==="waruguchi"||mine.id==="yatsuatari")
+      &&finalDmg.her>0){ face="cry"; holdMs=1500; }
   else if(herNearLose&&finalDmg.her>0){ face="cry"; holdMs=1500; }
   else if(finalDmg.her>=18){ face="gununu"; holdMs=1500; }
   else if(finalDmg.her>=10){ face="surprise"; holdMs=1500; }
   else if(finalDmg.you>=15){ face="yay"; holdMs=1500; }
   else if(healTo.you>=12){ face="gununu"; holdMs=1400; }
   else if(healTo.you>0){ face="musutto"; holdMs=1400; }
-  else if(maxCut.her>0||pendingDouble.her||moneyGain.you>=1800){
+  else if(maxCut.her>0||pendingDouble.her||moneyGain.you>=1800||moneyLoss.her>0){
     face="musutto"; holdMs=1400;
   }
   else if(hers.id==="kamin"||hers.id==="metoji"){ face="sleepy"; holdMs=1400; }
